@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adarsh Kumar Singh | Video Editor</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Syncopate:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030508;
+            /* Dark navy / black */
+            --bg-light: #0d121a;
+            --text: #ffffff;
+            --text-dim: #9aa4b5;
+            --accent: #39ff14;
+            /* Neon green */
+            --accent-glow: rgba(57, 255, 20, 0.4);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: linear-gradient(135deg, #020617 0%, #030508 50%, #150205 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* PARTICLE CANVAS */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        .heading {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(3, 5, 8, 0.9), transparent);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        nav.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* HERO AREA */
+        #hero-container {
+            position: relative;
+            height: 400vh;
+            /* Scrollytelling scroll depth */
+            background: transparent;
+        }
+
+        #hero-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Slightly dimmed — frames appear as cinematic animated background */
+            filter: brightness(0.55) contrast(1.1);
+        }
+
+        .hero-vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Radial mask for center focus + Linear mask at bottom for seamless transition */
+            background: 
+                radial-gradient(circle at center, transparent 20%, #030508 100%),
+                linear-gradient(to bottom, transparent 70%, #030508 100%);
+            pointer-events: none;
+        }
+
+        .hero-phrase {
+            position: absolute;
+            top: 68%;
+            left: 50%;
+            width: 100%;
+            padding: 0 2rem;
+            transform: translate(-50%, -50%) translateY(30px);
+            opacity: 0;
+            text-align: center;
+            transition: opacity 0.6s ease, transform 0.6s var(--ease-out);
+            pointer-events: none;
+        }
+
+        .hero-phrase.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) translateY(0);
+        }
+
+        .hero-phrase h1 {
+            font-size: clamp(2.5rem, 6vw, 5.5rem);
+            letter-spacing: 4px;
+            font-weight: 700;
+            text-shadow: 0 2px 40px rgba(0, 0, 0, 1);
+            line-height: 1.2;
+        }
+
+        .hero-phrase .sub {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 0.8rem;
+            font-weight: 300;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-phrase .accent {
+            color: var(--accent);
+        }
+
+        /* GLOBAL SECTIONS */
+        section {
+            padding: 10rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s var(--ease-out), transform 1s var(--ease-out);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-right {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 1s var(--ease-out);
+        }
+
+        .slide-left {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 1s var(--ease-out);
+        }
+
+        .slide-left.visible,
+        .slide-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* LONG FORM SECTION */
+        #long-form {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            margin-bottom: 2rem;
+            line-height: 1.1;
+            letter-spacing: 2px;
+        }
+
+        .section-title span {
+            color: var(--accent);
+        }
+
+        .section-desc {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .video-box {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--bg-light);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(57, 255, 20, 0.05);
+            transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+            aspect-ratio: 16 / 9;
+            width: 100%;
+        }
+
+        .video-box:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), 0 0 20px var(--accent-glow);
+            border-color: rgba(57, 255, 20, 0.3);
+        }
+
+        .video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 16px;
+        }
+
+        /* SHORTS SECTION */
+        #shorts {
+            padding-top: 5rem;
+        }
+
+        .center-heading {
+            text-align: center;
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            margin-bottom: 6rem;
+            letter-spacing: 4px;
+        }
+
+        .short-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6rem;
+            align-items: center;
+            margin-bottom: 8rem;
+        }
+
+        .short-row.reverse {
+            direction: rtl;
+        }
+
+        .short-row.reverse>* {
+            direction: ltr;
+        }
+
+        .short-vid-wrapper {
+            margin: 0 auto;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 9 / 16;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .short-text h3 {
+            font-size: clamp(2rem, 3vw, 2.8rem);
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .short-text p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+
+        /* SKILLS SECTION REDESIGN (Marquee) */
+        #skills {
+            text-align: center;
+            padding-top: 8rem;
+            padding-bottom: 8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skills-header {
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .skills-header h2 {
+            font-size: clamp(3rem, 6vw, 5rem);
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .skills-header p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        .software-list {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            margin-bottom: 5rem;
+        }
+
+        .software-list span {
+            margin: 0 0.5rem;
+            opacity: 0.5;
+        }
+
+        .marquee-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        .marquee {
+            display: flex;
+            width: max-content;
+            white-space: nowrap;
+            gap: 4rem;
+            animation: marquee-scroll var(--speed, 12s) linear infinite;
+        }
+
+        .marquee-row-2 {
+            --speed: 15s;
+            animation-direction: reverse;
+        }
+
+        .marquee-item {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 3.2rem);
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            transition: color 0.3s, scale 0.3s;
+            cursor: default;
+        }
+
+        .marquee-item:hover {
+            color: #fff;
+            scale: 1.1;
+        }
+
+        /* Highlighted skill items */
+        .marquee-item.highlight {
+            color: var(--accent);
+            text-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(57, 255, 20, 0.25);
+        }
+        .marquee-item.highlight:hover {
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255,255,255,0.6);
+        }
+
+        @keyframes marquee-scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* CONTACT SECTION */
+        #contact {
+            text-align: center;
+            padding-bottom: 10rem;
+        }
+
+        #contact h2 {
+            font-size: clamp(3rem, 5vw, 4.5rem);
+            margin-bottom: 1.5rem;
+        }
+
+        #contact p {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            margin-bottom: 4rem;
+        }
+
+        .contact-cards {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-card {
+            background: rgba(13, 18, 26, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            width: 320px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.4s var(--ease-out);
+            backdrop-filter: blur(10px);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-10px);
+            background: rgba(13, 18, 26, 0.8);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(57, 255, 20, 0.1);
+        }
+
+        .card-label {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: #555;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 960px) {
+            #long-form {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+            }
+
+            .short-row {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+            }
+
+            .short-row.reverse {
+                direction: ltr;
+            }
+
+            nav {
+                padding: 1.5rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PARTICLE BACKGROUND -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav id="navbar">
+        <div class="logo">ADARSH</div>
+        <div class="nav-links">
+            <a href="#long-form">Work</a>
+            <a href="#shorts">Shorts</a>
+            <a href="#skills">Skills</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- HERO SCROLLYTELLING -->
+    <div id="hero-container">
+        <div id="hero-sticky">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-vignette"></div>
+
+            <!-- Phase 1: Name — active by default on page load -->
+            <div class="hero-phrase active" id="phase-1">
+                <h1>Adarsh Kumar Singh<span class="accent">.</span></h1>
+                <p class="sub">Video Portfolio</p>
+            </div>
+            <!-- Phase 2: Role -->
+            <div class="hero-phrase" id="phase-2">
+                <h1>Video Editor &<br>Motion Designer</h1>
+            </div>
+            <!-- Phase 3: Tagline -->
+            <div class="hero-phrase" id="phase-3">
+                <h1 style="color: var(--accent);">Turning Ideas into<br>Cinematic Story</h1>
+                <p class="sub">Let's create something memorable</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LONG FORM VIDEO -->
+    <section id="long-form">
+        <div class="slide-right">
+            <h2 class="section-title">Long Form<br><span>Video Edit</span></h2>
+            <p class="section-desc">Here’s a glimpse of how I transform raw footage into scroll-stopping visuals
+                tailored to elevate brands, boost engagement, and make an impact.</p>
+        </div>
+        <div class="video-box slide-left">
+            <video src="Videos/Long video.mp4" controls playsinline muted preload="metadata"></video>
+        </div>
+    </section>
+
+    <!-- SHORT VIDEOS -->
+    <section id="shorts">
+        <h2 class="center-heading fade-in">Short Videos</h2>
+
+        <div class="short-row">
+            <div class="video-box short-vid-wrapper slide-right">
+                <video src="Videos/Story telling with Motion Graphics.mp4" controls playsinline muted loop preload="metadata"></video>
+            </div>
+            <div class="short-text slide-left">
+                <h3>Storytelling with Motion Graphics</h3>
+                <p>Crafting narratives that hook viewers from the first second. This style builds emotional connection
+                    through pacing, audio cues, and deliberate visual choices.</p>
+            </div>
+        </div>
+
+        <div class="short-row reverse">
+            <div class="video-box short-vid-wrapper slide-left">
+                <video src="Videos/Cinematic editing.mp4" controls playsinline muted loop preload="metadata"></video>
+            </div>
+            <div class="short-text slide-right">
+                <h3>Cinematic Editing</h3>
+                <p>Elevating the narrative by integrating clean, dynamic motion graphics that illustrate complex ideas
+                    without breaking the cinematic flow.</p>
+            </div>
+        </div>
+
+        <div class="short-row">
+            <div class="video-box short-vid-wrapper slide-right">
+                <video src="Videos/Motion Graphics.mp4" controls playsinline muted loop preload="metadata"></video>
+            </div>
+            <div class="short-text slide-left">
+                <h3>Motion Graphics</h3>
+                <p>Film-grade color correction, aspect ratios, and dramatic pacing to turn ordinary footage into a
+                    premium, movie-like experience.</p>
+            </div>
+        </div>
+
+        <div class="short-row reverse">
+            <div class="video-box short-vid-wrapper slide-left">
+                <video src="Videos/Phonk Editing.mp4" controls playsinline muted loop preload="metadata"></video>
+            </div>
+            <div class="short-text slide-right">
+                <h3>Phonk Editing</h3>
+                <p>High-energy, aggressive cuts perfectly synced to heavily localized beats. Ideal for automotive,
+                    sports, or hype-driven social media content.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SKILLS SECTION REDESIGN (Marquee) -->
+    <section id="skills" class="fade-in">
+        <div class="skills-header">
+            <h2 class="heading">Skills</h2>
+            <p>Every skill is a tool in my creative arsenal used to craft edits that move, engage, and inspire. From
+                precision cuts to cinematic storytelling.</p>
+            <div class="software-list">
+                Adobe Premiere Pro <span>•</span> Adobe After Effects <span>•</span> Adobe Photoshop <span>•</span>
+                Canva
+            </div>
+        </div>
+
+        <div class="marquee-wrapper">
+            <div class="marquee" id="marquee-row-1">
+                <div class="marquee-item highlight">Motion Graphics</div>
+                <div class="marquee-item highlight">Sound Design</div>
+                <div class="marquee-item highlight">Storytelling</div>
+                <div class="marquee-item">Masking</div>
+                <div class="marquee-item">Cinematography</div>
+                <div class="marquee-item">Scripting</div>
+                <!-- Duplicate for seamless loop -->
+                <div class="marquee-item highlight">Motion Graphics</div>
+                <div class="marquee-item highlight">Sound Design</div>
+                <div class="marquee-item highlight">Storytelling</div>
+                <div class="marquee-item">Masking</div>
+                <div class="marquee-item">Cinematography</div>
+                <div class="marquee-item">Scripting</div>
+            </div>
+            <div class="marquee marquee-row-2" id="marquee-row-2">
+                <div class="marquee-item highlight">Color Correction</div>
+                <div class="marquee-item highlight">Content Creation</div>
+                <div class="marquee-item">Graphic Designing</div>
+                <div class="marquee-item">Transitions & Effects</div>
+                <div class="marquee-item">Branding</div>
+                <!-- Duplicate for seamless loop -->
+                <div class="marquee-item highlight">Color Correction</div>
+                <div class="marquee-item highlight">Content Creation</div>
+                <div class="marquee-item">Graphic Designing</div>
+                <div class="marquee-item">Transitions & Effects</div>
+                <div class="marquee-item">Branding</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="fade-in">
+        <h2 class="heading">Let's Create Something <span style="color:var(--accent);">Cinematic</span></h2>
+        <p>Reach out for collaborations, brand edits, or your next standout video.</p>
+
+        <div class="contact-cards">
+            <a href="https://wa.me/917992393690" target="_blank" class="contact-card">
+                <div class="card-label">Call / WhatsApp</div>
+                <div class="card-title">79923 93690</div>
+                <div class="card-desc">Direct line for quick inquiries</div>
+            </a>
+            <a href="https://www.instagram.com/er_adarsh_941/?hl=en" target="_blank" class="contact-card">
+                <div class="card-label">Instagram</div>
+                <div class="card-title">@er_adarsh_941</div>
+                <div class="card-desc">Behind-the-scenes edits & reels</div>
+            </a>
+            <a href="https://www.linkedin.com/in/adarsh-kumar-singh-982552368/" target="_blank" class="contact-card">
+                <div class="card-label">LinkedIn</div>
+                <div class="card-title">Adarsh Kumar Singh</div>
+                <div class="card-desc">Professional network & collabs</div>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <span id="year"></span> © Adarsh Kumar Singh. All rights reserved. | Cinematic Portfolio
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // 1. Smooth Scroll Setup
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // 2. Intersection Observer for Animations & Video Autoplay
+        const observerOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Play video if present inside the element
+                    const vid = entry.target.nodeName === 'DIV' ? entry.target.querySelector('video') : null;
+                    if (vid) vid.play().catch(() => { });
+                } else {
+                    const vid = entry.target.nodeName === 'DIV' ? entry.target.querySelector('video') : null;
+                    if (vid) vid.pause();
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in, .slide-left, .slide-right').forEach(el => observer.observe(el));
+
+        // 3. Hero Canvas Scrollytelling
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        const frameCount = 93; // frames 00 to 92
+        const images = [];
+        let loadedCount = 0;
+        let firstFrameReady = false;
+
+        // IMPORTANT: Actual filenames in /sequence are frame_00_delay-0.066s.jpg to frame_92_delay-0.066s.jpg
+        for (let i = 0; i < frameCount; i++) {
+            const img = new Image();
+            const index = i.toString().padStart(2, '0');
+            img.src = `sequence/frame_${index}_delay-0.066s.jpg`;
+            img.onload = () => {
+                loadedCount++;
+                // As soon as the first frame is loaded, paint it
+                if (!firstFrameReady) {
+                    firstFrameReady = true;
+                    renderFrame(0);
+                }
+            };
+            img.onerror = () => {
+                loadedCount++;
+            };
+            images.push(img);
+        }
+
+        function renderFrame(index) {
+            const img = images[index];
+            if (!img || !img.complete || img.naturalWidth === 0) return;
+
+            // Object-fit: cover — scales image to fill entire canvas
+            const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            const x = (canvas.width / 2) - (img.width / 2) * scale;
+            const y = (canvas.height / 2) - (img.height / 2) * scale;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+        }
+
+        function handleResize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if (firstFrameReady) renderFrame(Math.floor(getScrollProgress() * (frameCount - 1)));
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Init size
+
+        // 4. Scroll Logic for Canvas & Text Phases
+        const heroContainer = document.getElementById('hero-container');
+        const p1 = document.getElementById('phase-1');
+        const p2 = document.getElementById('phase-2');
+        const p3 = document.getElementById('phase-3');
+        const navbar = document.getElementById('navbar');
+        const heroSticky = document.getElementById('hero-sticky');
+
+        function getScrollProgress() {
+            const top = heroContainer.offsetTop;
+            const scrollableDist = heroContainer.scrollHeight - window.innerHeight;
+            let val = (window.scrollY - top) / scrollableDist;
+            return Math.max(0, Math.min(1, val));
+        }
+
+        window.addEventListener('scroll', () => {
+            // Navbar visibility
+            if (window.scrollY > window.innerHeight * 0.5) navbar.classList.add('visible');
+            else navbar.classList.remove('visible');
+
+            const prog = getScrollProgress();
+
+            // Scrub images
+            const frameIndex = Math.min(frameCount - 1, Math.floor(prog * frameCount));
+            renderFrame(frameIndex);
+
+            // Seamless dissolve: fade out the hero sticky as it reaches the end
+            if (prog > 0.9) {
+                heroSticky.style.opacity = 1 - (prog - 0.9) * 10;
+            } else {
+                heroSticky.style.opacity = 1;
+            }
+
+            // Phase states
+            p1.classList.remove('active');
+            p2.classList.remove('active');
+            p3.classList.remove('active');
+
+            if (prog >= 0 && prog < 0.3) {
+                p1.classList.add('active');
+            } else if (prog >= 0.35 && prog < 0.65) {
+                p2.classList.add('active');
+            } else if (prog >= 0.7 && prog <= 1.0) {
+                p3.classList.add('active');
+            }
+        });
+
+        // Floating Background Tags removed per redesign request
+
+        // ── PARTICLE BACKGROUND SYSTEM ──────────────────────────────────────
+        (function () {
+            const pc = document.getElementById('particle-canvas');
+            const cx = pc.getContext('2d');
+            const PARTICLE_COUNT = 90;
+            const CONNECTION_DIST = 140;  // px – max distance to draw a line
+            const MOUSE_RADIUS   = 120;   // px – influence radius around cursor
+            const REPEL_FORCE    = 2.5;   // push strength
+            const ATTRACT_FORCE  = 0.4;   // pull strength (subtle)
+            const OPACITY        = 0.35;  // base opacity for dots & lines
+
+            let W, H, mouse = { x: -999, y: -999 };
+
+            // Resize handler
+            function resize() {
+                W = pc.width  = window.innerWidth;
+                H = pc.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Track mouse (account for scroll offset)
+            window.addEventListener('mousemove', e => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+            window.addEventListener('mouseleave', () => {
+                mouse.x = mouse.y = -999;
+            });
+
+            // Build particles
+            const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+                x:  Math.random() * window.innerWidth,
+                y:  Math.random() * window.innerHeight,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: (Math.random() - 0.5) * 0.4,
+                r:  Math.random() * 1.5 + 1,   // radius 1–2.5 px
+            }));
+
+            // Animation loop
+            function tick() {
+                cx.clearRect(0, 0, W, H);
+
+                // Update + draw particles
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    const p = particles[i];
+
+                    // Mouse interaction
+                    const dx = p.x - mouse.x;
+                    const dy = p.y - mouse.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < MOUSE_RADIUS && dist > 0) {
+                        const norm = 1 / dist;
+                        // Repel when very close, attract when further in radius
+                        if (dist < MOUSE_RADIUS * 0.5) {
+                            p.vx += dx * norm * REPEL_FORCE * 0.02;
+                            p.vy += dy * norm * REPEL_FORCE * 0.02;
+                        } else {
+                            p.vx -= dx * norm * ATTRACT_FORCE * 0.01;
+                            p.vy -= dy * norm * ATTRACT_FORCE * 0.01;
+                        }
+                    }
+
+                    // Speed cap
+                    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    if (speed > 1.5) { p.vx *= 0.95; p.vy *= 0.95; }
+
+                    // Gentle drift back to base speed
+                    if (speed < 0.1) { p.vx += (Math.random() - 0.5) * 0.05; p.vy += (Math.random() - 0.5) * 0.05; }
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // Wrap edges
+                    if (p.x < 0)  p.x = W;
+                    if (p.x > W)  p.x = 0;
+                    if (p.y < 0)  p.y = H;
+                    if (p.y > H)  p.y = 0;
+
+                    // Draw dot
+                    cx.beginPath();
+                    cx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    cx.fillStyle = `rgba(255,255,255,${OPACITY})`;
+                    cx.fill();
+
+                    // Draw connecting lines to nearby particles
+                    for (let j = i + 1; j < PARTICLE_COUNT; j++) {
+                        const q   = particles[j];
+                        const ldx = p.x - q.x;
+                        const ldy = p.y - q.y;
+                        const d   = Math.sqrt(ldx * ldx + ldy * ldy);
+                        if (d < CONNECTION_DIST) {
+                            const alpha = OPACITY * (1 - d / CONNECTION_DIST);
+                            cx.beginPath();
+                            cx.moveTo(p.x, p.y);
+                            cx.lineTo(q.x, q.y);
+                            cx.strokeStyle = `rgba(255,255,255,${alpha})`;
+                            cx.lineWidth   = 0.6;
+                            cx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+            tick();
+        })();
+        // ────────────────────────────────────────────────────────────────────
+    </script>
+</body>
+
+</html>
